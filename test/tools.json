@@ -1,0 +1,590 @@
+{
+  "errors": {
+    "api_conflict": "HTTP 409 Conflict (correlation_id=n/a): {\"error\":{\"code\":\"CONFLICT\",\"message\":\"API says CONFLICT\",\"details\":{}}}",
+    "api_disconnected": "Error calling tool 'probe': Server disconnected",
+    "api_down": "HTTP 502 Bad Gateway (correlation_id=n/a): <html>",
+    "api_garbled": "Error calling tool 'probe': Expecting value: line 1 column 1 (char 0)",
+    "api_held": "HTTP 422 Unprocessable Entity (correlation_id=n/a): {\"error\":{\"code\":\"OPERATION_HELD\",\"message\":\"API says OPERATION_HELD\",\"details\":{}}}",
+    "api_in_progress": "HTTP 409 Conflict (correlation_id=n/a): {\"error\":{\"code\":\"OPERATION_IN_PROGRESS\",\"message\":\"API says OPERATION_IN_PROGRESS\",\"details\":{}}}",
+    "api_key_rejected": "HTTP 401 Unauthorized (correlation_id=n/a): {\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"API says UNAUTHORIZED\",\"details\":{}}}",
+    "api_refused": "HTTP 404 Not Found (correlation_id=n/a): {\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"API says NOT_FOUND\",\"details\":{\"id\":\"o1\"}}}",
+    "api_scope_missing": "HTTP 403 Forbidden (correlation_id=n/a): {\"error\":{\"code\":\"INSUFFICIENT_SCOPE\",\"message\":\"API says INSUFFICIENT_SCOPE\",\"details\":{\"required_scope\":\"orders:read\"}}}",
+    "api_timeout": "Upstream request timed out, please retry",
+    "bad_arguments": "2 validation errors for call[probe]\ncase\n  Input should be a valid string [type=string_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.12/v/string_type\nlimit\n  Input should be less than or equal to 100 [type=less_than_equal, input_value=101, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.12/v/less_than_equal",
+    "connection_revoked": "This ProxyJam connection was revoked or has expired. Reconnect ProxyJam to sign in again.",
+    "orders_not_allowed": "This tool needs the `orders:read` scope. This connection was not granted it. Reconnect ProxyJam and allow it on the consent screen.",
+    "sign_in_unavailable": "ProxyJam sign-in is temporarily unavailable. Try again in a minute.",
+    "spending_not_allowed": "This tool needs the `orders:write` scope. Spending is not enabled for this connection. Reconnect ProxyJam and tick *Allow spending from my wallet*."
+  },
+  "tools": {
+    "buy_proxy_bandwidth": {
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "bandwidth_gb": {
+            "maximum": 5000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "confirm": {
+            "default": false,
+            "type": "boolean"
+          },
+          "idempotency_key": {
+            "maxLength": 64,
+            "minLength": 8,
+            "type": "string"
+          },
+          "order_id": {
+            "pattern": "^[0-9a-fA-F-]{8,}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_id",
+          "bandwidth_gb",
+          "idempotency_key"
+        ],
+        "type": "object"
+      },
+      "scope": "orders:write"
+    },
+    "change_proxy_protocol": {
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "new_type": {
+            "enum": [
+              "HTTP",
+              "SOCKS5"
+            ],
+            "type": "string"
+          },
+          "order_id": {
+            "pattern": "^[0-9a-fA-F-]{8,}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_id",
+          "new_type"
+        ],
+        "type": "object"
+      },
+      "scope": "orders:write"
+    },
+    "create_proxy_order": {
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "auto_renew": {
+            "default": false,
+            "type": "boolean"
+          },
+          "confirm": {
+            "default": false,
+            "type": "boolean"
+          },
+          "idempotency_key": {
+            "maxLength": 64,
+            "minLength": 8,
+            "type": "string"
+          },
+          "offer_id": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "payment_currency": {
+            "anyOf": [
+              {
+                "enum": [
+                  "STAR",
+                  "USD"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "payment_method": {
+            "default": "wallet",
+            "enum": [
+              "cryptocloud",
+              "platega",
+              "rollypay",
+              "stripe",
+              "telegram_stars",
+              "wallet"
+            ],
+            "type": "string"
+          },
+          "period_days": {
+            "anyOf": [
+              {
+                "maximum": 360,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "promo_code": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "quantity": {
+            "maximum": 50,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "tarification_index": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "offer_id",
+          "quantity",
+          "idempotency_key"
+        ],
+        "type": "object"
+      },
+      "scope": "orders:write"
+    },
+    "extend_proxy_period": {
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "confirm": {
+            "default": false,
+            "type": "boolean"
+          },
+          "idempotency_key": {
+            "maxLength": 64,
+            "minLength": 8,
+            "type": "string"
+          },
+          "months": {
+            "anyOf": [
+              {
+                "maximum": 24,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "order_id": {
+            "pattern": "^[0-9a-fA-F-]{8,}$",
+            "type": "string"
+          },
+          "payment_currency": {
+            "anyOf": [
+              {
+                "enum": [
+                  "STAR",
+                  "USD"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "tarification_index": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "order_id",
+          "idempotency_key"
+        ],
+        "type": "object"
+      },
+      "scope": "orders:write"
+    },
+    "get_my_traffic_summary": {
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "response_format": {
+            "default": "csv",
+            "enum": [
+              "csv",
+              "json"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "scope": "orders:read"
+    },
+    "get_order": {
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "order_id": {
+            "pattern": "^[0-9a-fA-F-]{8,}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_id"
+        ],
+        "type": "object"
+      },
+      "scope": "orders:read"
+    },
+    "get_order_traffic": {
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "order_id": {
+            "pattern": "^[0-9a-fA-F-]{8,}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_id"
+        ],
+        "type": "object"
+      },
+      "scope": "orders:read"
+    },
+    "get_transaction": {
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "transaction_id": {
+            "pattern": "^[0-9a-fA-F-]{8,}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "transaction_id"
+        ],
+        "type": "object"
+      },
+      "scope": "wallet:read"
+    },
+    "get_wallet_balance": {
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "pattern": "^[A-Z]{3,4}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "currency"
+        ],
+        "type": "object"
+      },
+      "scope": "wallet:read"
+    },
+    "list_my_orders": {
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "limit": {
+            "default": 50,
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "response_format": {
+            "default": "csv",
+            "enum": [
+              "csv",
+              "json"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "cancelled",
+                  "expired",
+                  "new",
+                  "paid",
+                  "provisioned",
+                  "provisioning_failed",
+                  "refunded",
+                  "waiting_payment"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "type": "object"
+      },
+      "scope": "orders:read"
+    },
+    "list_my_wallets": {
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "response_format": {
+            "default": "csv",
+            "enum": [
+              "csv",
+              "json"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "scope": "wallet:read"
+    },
+    "list_offers": {
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "country": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Z]{2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "datacenter",
+                  "mobile",
+                  "residential"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "region": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "response_format": {
+            "default": "csv",
+            "enum": [
+              "csv",
+              "json"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "scope": "catalog:read"
+    },
+    "list_wallet_transactions": {
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "pattern": "^[A-Z]{3,4}$",
+            "type": "string"
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "limit": {
+            "default": 100,
+            "maximum": 1000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "response_format": {
+            "default": "csv",
+            "enum": [
+              "csv",
+              "json"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "currency"
+        ],
+        "type": "object"
+      },
+      "scope": "wallet:read"
+    },
+    "reset_mobile_proxy_ip": {
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "order_id": {
+            "pattern": "^[0-9a-fA-F-]{8,}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_id"
+        ],
+        "type": "object"
+      },
+      "scope": "orders:write"
+    },
+    "set_auto_renew": {
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "order_id": {
+            "pattern": "^[0-9a-fA-F-]{8,}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_id",
+          "enabled"
+        ],
+        "type": "object"
+      },
+      "scope": "orders:write"
+    },
+    "set_proxy_whitelist": {
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "order_id": {
+            "pattern": "^[0-9a-fA-F-]{8,}$",
+            "type": "string"
+          },
+          "whitelisted_ips": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 256,
+            "type": "array"
+          }
+        },
+        "required": [
+          "order_id",
+          "whitelisted_ips"
+        ],
+        "type": "object"
+      },
+      "scope": "orders:write"
+    },
+    "sync_proxy_state": {
+      "input": {
+        "additionalProperties": false,
+        "properties": {
+          "order_id": {
+            "pattern": "^[0-9a-fA-F-]{8,}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_id"
+        ],
+        "type": "object"
+      },
+      "scope": "orders:write"
+    }
+  }
+}

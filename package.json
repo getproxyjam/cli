@@ -1,0 +1,45 @@
+{
+  "name": "proxyjam",
+  "version": "0.1.0",
+  "description": "ProxyJam from the terminal, for AI agents: find, buy and manage proxies, check them, export them.",
+  "keywords": [
+    "proxyjam",
+    "proxy",
+    "cli",
+    "ai-agent",
+    "isp-proxy",
+    "mobile-proxy",
+    "socks5"
+  ],
+  "homepage": "https://proxyjam.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/getproxyjam/cli.git"
+  },
+  "bugs": "https://github.com/getproxyjam/cli/issues",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "proxyjam": "dist/main.js"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "undici": "^8.14.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2"
+  }
+}
